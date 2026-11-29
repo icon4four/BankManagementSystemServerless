@@ -42,13 +42,47 @@ await dynamoDB.send(
 
 // retrieve all the details in the dynamodb table - getCustomers
 
-export const tableValue = async(TABLE_NAME:string)=>{
-  return await dynamoDB.send(
-    new ScanCommand({
-      TableName:TABLE_NAME
-    })
-  )
-}
+// export const tableValue = async(TABLE_NAME:string)=>{
+//   return await dynamoDB.send(
+//     new ScanCommand({
+//       TableName:TABLE_NAME
+//     })
+//   )
+// }
+
+
+
+
+export const tableValue = async (
+    TABLE_NAME: string,
+    filterExpression?: string,
+    filterAttributeValues?: Record<string, unknown>,
+    expressionAttributeNames?: Record<string, string>
+) => {
+    return await dynamoDB.send(
+        new ScanCommand({
+            TableName: TABLE_NAME,
+            FilterExpression: filterExpression,
+            ExpressionAttributeValues: filterAttributeValues,
+            ExpressionAttributeNames: expressionAttributeNames
+        })
+    );
+};
+
+
+// export const tableValue = async (
+//     TABLE_NAME: string,
+//     filterExpression?: string,
+//     filterAttributeValues?: Record<string, unknown>
+// ) => {
+//     return await dynamoDB.send(
+//         new ScanCommand({
+//             TableName: TABLE_NAME,
+//             FilterExpression: filterExpression,
+//             ExpressionAttributeValues: filterAttributeValues
+//         })
+//     );
+// };
 
 //Get the table with the id - getCustomerById , editCustomer , deleteCustomer
 export const getTableValue = async(TABLE_NAME:string,  keyName: string,keyValue:string|number)=>{
@@ -65,18 +99,79 @@ export const getTableValue = async(TABLE_NAME:string,  keyName: string,keyValue:
 
 // retriving value from dynamoDB -getCustomerById , deleteCustomers , GetAccounts(2)
 
-export const GSItableValues = async (TABLE_NAME: string,indexName: string,conditionExpression: string, attributeValues: string | number) => {
-  return await dynamoDB.send(
-  new QueryCommand({
-    TableName: TABLE_NAME,
-    IndexName: indexName,
-    KeyConditionExpression: `${conditionExpression}=:${conditionExpression}`,
-    ExpressionAttributeValues: {
-      [`:${conditionExpression}`]: attributeValues,
-    }
-  })
-)
-}
+// export const GSItableValues = async (TABLE_NAME: string,indexName: string,conditionExpression: string, attributeValues: string | number) => {
+//   return await dynamoDB.send(
+//   new QueryCommand({
+//     TableName: TABLE_NAME,
+//     IndexName: indexName,
+//     KeyConditionExpression: `${conditionExpression}=:${conditionExpression}`,
+//     ExpressionAttributeValues: {
+//       [`:${conditionExpression}`]: attributeValues,
+//     }
+//   })
+// )
+// }
+
+
+
+export const GSItableValues = async (
+    TABLE_NAME: string,
+    indexName: string,
+    conditionExpression: string,
+    attributeValues: string | number,
+    filterExpression?: string,
+    filterAttributeValues?: Record<string, unknown>,
+    exclusiveStartKey?: Record<string, unknown>,
+    expressionAttributeNames?: Record<string, string>
+) => {
+    return await dynamoDB.send(
+        new QueryCommand({
+            TableName: TABLE_NAME,
+            IndexName: indexName,
+
+            KeyConditionExpression:
+                `${conditionExpression} = :${conditionExpression}`,
+
+            FilterExpression: filterExpression,
+
+            ExpressionAttributeNames: expressionAttributeNames,
+
+            ExpressionAttributeValues: {
+                [`:${conditionExpression}`]: attributeValues,
+                ...filterAttributeValues
+            },
+
+            ...(exclusiveStartKey
+                ? { ExclusiveStartKey: exclusiveStartKey }
+                : {})
+        })
+    );
+};
+
+
+
+
+// export const GSItableValues = async (
+//     TABLE_NAME: string,
+//     indexName: string,
+//     conditionExpression: string,
+//     attributeValues: string | number,
+//     filterExpression?: string,
+//     filterAttributeValues?: Record<string, unknown>
+// ) => {
+//     return await dynamoDB.send(
+//         new QueryCommand({
+//             TableName: TABLE_NAME,
+//             IndexName: indexName,
+//             KeyConditionExpression: `${conditionExpression} = :${conditionExpression}`,
+//             FilterExpression: filterExpression,
+//             ExpressionAttributeValues: {
+//                 [`:${conditionExpression}`]: attributeValues,
+//                 ...filterAttributeValues
+//             }
+//         })
+//     );
+// };
 
 
 

@@ -2,8 +2,8 @@ import type { APIGatewayProxyEvent,APIGatewayProxyResult,} from "aws-lambda";
 
 import { IdList} from "../../services/dynamodbService.js";
 
-import type { Customer } from "../../types/customer.js";
-import { response } from "../../helpers/response.js";
+import type { Customer } from "../../interface/customer.js";
+import { response ,STATUSCODE} from "../../helpers/response.js";
 
 import { PutOperation } from "../../services/dynamodbService.js";
 
@@ -66,7 +66,7 @@ export const handler = async (
 
     console.log(`Customer ${customerId} registered successfully`);
 
-    return response(201, {
+    return response(STATUSCODE.CREATED, {
       success: true,
       message: "Customer registered successfully",
       data: customer,
@@ -75,7 +75,7 @@ export const handler = async (
   } catch (error) {
     console.error("Customer registration failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
       message: error instanceof Error ? error.message:"something went wrong"
     });

@@ -1,7 +1,7 @@
 
 import type {   APIGatewayProxyEvent,  APIGatewayProxyResult,} from "aws-lambda";
 
-import { response } from "../../helpers/response.js";
+import { response ,STATUSCODE} from "../../helpers/response.js";
 
 import { getTableValue ,updateTableValues } from "../../services/dynamodbService.js";
 
@@ -35,7 +35,7 @@ export const handler = async (
     const correctRole=role(customerResult.Item,groups)
 
     if(correctRole===false){
-      return response(403,{
+      return response(STATUSCODE.FORBIDDEN,{
         success:false,
         message:"You are not authorised to edit this customer"
       })
@@ -72,7 +72,7 @@ export const handler = async (
     );
 
     // Step 8: Return updated customer details
-    return response(200, {
+    return response(STATUSCODE.OK, {
       message: "Customer updated successfully",
       success: true,
       customer: result.Attributes,
@@ -82,9 +82,9 @@ export const handler = async (
   } catch (error) {
     console.error("EditCustomer failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Unable to update customer.",
+      message: error instanceof Error ? error.message:"something went wrong"
     });
   }
 };

@@ -1,7 +1,7 @@
 
 import type { APIGatewayProxyEvent,  APIGatewayProxyResult,} from "aws-lambda";
 
-import { response } from "../../helpers/response.js";
+import { response ,STATUSCODE } from "../../helpers/response.js";
 
 import { getTableValue ,GSItableValues, updateTableValues} from "../../services/dynamodbService.js";
 
@@ -35,7 +35,7 @@ export const handler = async (
     const correctRole=role(customerDetail.Item,groups)
 
      if(correctRole===false){
-      return response(403,{
+      return response(STATUSCODE.FORBIDDEN,{
         success:false,
         message:"You are not authorised to edit this customer"
       })
@@ -43,7 +43,7 @@ export const handler = async (
 
     // Step 4: Check whether customer is already inactive
     if (customerDetail.Item!.status !== "ACTIVE" || customerDetail.Item!.customer_archived) {
-      return response(400, {
+      return response(STATUSCODE.BAD_REQUEST, {
         success: false,
         message: "Customer is already inactive.",
       });
@@ -62,7 +62,7 @@ export const handler = async (
     );
 
     if (hasBalance) {
-      return response(400, {
+      return response(STATUSCODE.BAD_REQUEST, {
         success: false,
         message:
           "Customer cannot be deactivated because one or more accounts have a balance.",
@@ -103,7 +103,7 @@ await updateTableValues(
 
     console.log(`Customer ${customerId} deactivated successfully`);
 
-    return response(200, {
+    return response(STATUSCODE.OK, {
       success: true,
       message: "Customer and all accounts deactivated successfully.",
       data: {
@@ -115,9 +115,9 @@ await updateTableValues(
   } catch (error) {
     console.error("DeleteCustomer failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Unable to deactivate customer.",
+      message: error instanceof Error ? error.message:"something went wrong"
     });
   }
 };

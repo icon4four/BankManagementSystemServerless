@@ -1,5 +1,5 @@
 import type { APIGatewayProxyResult } from "aws-lambda";
-import { response } from "../helpers/response.js";
+import { response , STATUSCODE } from "../helpers/response.js";
 
 type ValidationResult =
   | {
@@ -19,7 +19,7 @@ export const validation = (
   if (!eventBody) {
     return {
       success: false,
-      error: response(400, {
+      error: response(STATUSCODE.BAD_REQUEST, {
         message: "Request body is required",
         success: false,
       }),
@@ -33,7 +33,7 @@ export const validation = (
   } catch {
     return {
       success: false,
-      error: response(400, {
+      error: response(STATUSCODE.BAD_REQUEST, {
         message: "Invalid JSON request body",
         success: false,
       }),
@@ -51,7 +51,7 @@ export const validation = (
   if (Object.keys(updates).length === 0) {
     return {
       success: false,
-      error: response(400, {
+      error: response(STATUSCODE.BAD_REQUEST, {
         message: "No valid fields provided for update",
         success: false,
       }),

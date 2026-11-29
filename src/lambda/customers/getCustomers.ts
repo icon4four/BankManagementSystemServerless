@@ -1,7 +1,7 @@
 
 import type {  APIGatewayProxyEvent,  APIGatewayProxyResult, } from "aws-lambda";
 
-import { response } from "../../helpers/response.js";
+import { response ,STATUSCODE} from "../../helpers/response.js";
 
 import { tableValue } from "../../services/dynamodbService.js";
 
@@ -22,7 +22,7 @@ export const handler = async (
 
     // Only ADMIN can retrieve all customers
     if (!groups.includes("ADMIN")) {
-      return response(403, {
+      return response(STATUSCODE.FORBIDDEN, {
         success: false,
         message: "You are not authorised to view all customers.",
       });
@@ -31,7 +31,7 @@ export const handler = async (
     // Retrieve all customers - it is in the dynamo table
     const result = await tableValue(TABLE_NAME)
    
-    return response(200, {
+    return response(STATUSCODE.OK, {
       success: true,
       message: "Customers retrieved successfully.",
       data: result.Items ?? [],
@@ -40,9 +40,9 @@ export const handler = async (
   } catch (error) {
     console.error("GetCustomers failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Unable to retrieve customers.",
+      message: error instanceof Error ? error.message:"something went wrong"
     });
   }
 };

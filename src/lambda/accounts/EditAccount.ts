@@ -2,7 +2,7 @@ import type { APIGatewayProxyEvent, APIGatewayProxyResult} from "aws-lambda";
 import { groupName } from "../../utils/groupNameUtil.js";
 import { getTableValue ,updateTableValues } from "../../services/dynamodbService.js";
 import { role } from "../../utils/groupByRoleUtil.js";
-import { response } from "../../helpers/response.js";
+import { response , STATUSCODE } from "../../helpers/response.js";
 import { validation } from "../../validations/validateEditDetails.js";
 
 const ACCOUNT_TABLE_NAME=process.env.ACCOUNTS_TABLE!;
@@ -26,7 +26,7 @@ export const handler = async(
         const correctRole=role(accountResult.Item,groups)
 
         if(correctRole===false){
-            return response(403,{
+            return response(STATUSCODE.FORBIDDEN,{
                 success:false,
                 message:"You are not authorized to edit this account"
             })
@@ -47,7 +47,7 @@ export const handler = async(
               updates
             );
 
-         return response(200, {
+         return response(STATUSCODE.OK, {
       message: "Customer updated successfully",
       success: true,
       customer: result.Attributes,
@@ -57,9 +57,9 @@ export const handler = async(
     }catch(error){
     console.error("EditCustomer failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Unable to update account.",
+      message: error instanceof Error ? error.message:"something went wrong",
     });
 
     }

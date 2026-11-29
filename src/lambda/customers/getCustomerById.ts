@@ -1,7 +1,7 @@
 
 import type {   APIGatewayProxyEvent,  APIGatewayProxyResult,} from "aws-lambda";
 
-import { response } from "../../helpers/response.js";
+import { response ,STATUSCODE } from "../../helpers/response.js";
 
 import { getTableValue ,GSItableValues } from "../../services/dynamodbService.js";
 
@@ -21,15 +21,15 @@ export const handler = async (
    const result = await getTableValue(TABLE_NAME,"customerId",customerId);
     
     if (!result.Item) {
-      return response(404, {
+      return response(STATUSCODE.NOT_FOUND, {
         success: false,
-        message: "Customer not found.",
+        message: "There are no customer.",
       });
     }
     //stwp 3: Retriving account from dynamoDB -retriving value by using primary key using GSI
     const account = await GSItableValues(ACCOUNT_TABLE_NAME,"CustomerIdIndex","customerId",customerId)
 
-    return response(200, {
+    return response(STATUSCODE.OK, {
       success: true,
       message: "Customer retrieved successfully.",
       data: {
@@ -41,9 +41,9 @@ export const handler = async (
   } catch (error) {
     console.error("GetCustomerById failed:", error);
 
-    return response(500, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Unable to retrieve customer.",
+      message: error instanceof Error ? error.message:"something went wrong"
     });
   }
 };

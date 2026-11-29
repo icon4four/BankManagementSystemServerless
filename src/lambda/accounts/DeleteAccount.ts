@@ -2,7 +2,7 @@ import type { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { groupName } from "../../utils/groupNameUtil.js";
 import { getTableValue, updateTableValues } from "../../services/dynamodbService.js";
 import { role } from "../../utils/groupByRoleUtil.js";
-import { response } from "../../helpers/response.js";
+import { response , STATUSCODE } from "../../helpers/response.js";
 
 const ACCOUNT_TABLE_NAME=process.env.ACCOUNTS_TABLE!;
 
@@ -23,13 +23,13 @@ export const handler = async(
         const correctRole=role(accountResult.Item,groups)
 
         if(correctRole===false){
-          return response(403,{
+          return response(STATUSCODE.FORBIDDEN,{
             success:false,
             message:"You are not authorised to edit this customer"
           })
         }
         if(accountResult.Item!.status !=="ACTIVE"||accountResult.Item!.account_archived){
-            return response(400, {
+            return response(STATUSCODE.BAD_REQUEST, {
                 success: false,
                 message: "Customer is already inactive.",
             });
@@ -49,7 +49,7 @@ export const handler = async(
         )
         console.log(`Account ${accountId} deactivated successfully`);
 
-        return response(200, {
+        return response(STATUSCODE.OK, {
       success: true,
       message: "Account deactivated successfully.",
       data: {
@@ -62,9 +62,9 @@ export const handler = async(
 
     }catch(error){
         console.error("DeleteCustomer failed:", error);
-        return response(500, {
+        return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
             success: false,
-            message: "Unable to deactivate customer.",
+            message: error instanceof Error ? error.message:"something went wrong",
         });
     }
 }

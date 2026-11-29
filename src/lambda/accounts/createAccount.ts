@@ -1,8 +1,8 @@
 
 import type { APIGatewayProxyEvent , APIGatewayProxyResult } from "aws-lambda";
 
-import type { Account } from "../../types/account.js";
-import { response } from "../../helpers/response.js";
+import type { Account } from "../../interface/account.js";
+import { response ,STATUSCODE} from "../../helpers/response.js";
 
 import { Ids,prefixIds } from "../../utils/IndexUtils.js";
 
@@ -22,11 +22,8 @@ export const handler = async(
 
         //generate the next accountId
 
-
-
         const result =await IdList(TABLE_NAME,["accountId","accountNumber"])
       
-
         const accountId=await Ids(result.Items??[],"accountId",9999)
         const accountNumber=await prefixIds(result.Items??[],"accountNumber","SB",999999999)
        
@@ -51,7 +48,7 @@ export const handler = async(
         await PutOperation(TABLE_NAME,account,"accountId");
 
       
-        return response(201 , {
+        return response(STATUSCODE.OK , {
             success:true,
             message:"Account created successfully",
             data:account
@@ -61,7 +58,7 @@ export const handler = async(
     }catch(error){
         console.error("Account creation failed:",error)
 
-        return response(500,{
+        return response(STATUSCODE.INTERNAL_SERVER_ERROR,{
             success:false,
             message :error instanceof Error ? error.message:"something went wrong"
         });

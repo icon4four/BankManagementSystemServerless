@@ -3,7 +3,7 @@ import type {  APIGatewayProxyEvent,   APIGatewayProxyResult, } from "aws-lambda
 import {  InitiateAuthCommand, } from "@aws-sdk/client-cognito-identity-provider";
 
 import { cognito } from "../../services/cognitoService.js";
-import { response } from "../../helpers/response.js";
+import { response ,STATUSCODE } from "../../helpers/response.js";
 
 import { decryptPassword } from "../../helpers/encryption.js";
 
@@ -33,7 +33,7 @@ export const handler = async (
     );
 
     // Step 3: Return authentication tokens
-    return response(200, {
+    return response(STATUSCODE.OK, {
       success: true,
       message: "Login successful",
       data: {
@@ -48,9 +48,9 @@ export const handler = async (
   } catch (error) {
     console.error("Login failed:", error);
 
-    return response(401, {
+    return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
       success: false,
-      message: "Invalid email or password.",
+      message: error instanceof Error ? error.message:"something went wrong",
     });
   }
 };

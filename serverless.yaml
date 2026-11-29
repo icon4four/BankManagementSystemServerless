@@ -764,6 +764,267 @@ Resources:
         Format: cjs
 
   
+
+  # ================================================
+  # TRANSACTION LAMBDA
+  # ================================================
+
+  TransactionsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: Transactions
+      CodeUri: .
+      Handler: Transactions.handler
+
+      Environment:
+        Variables:
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+          ACCOUNTS_TABLE: !Ref AccountsTable
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+                - dynamodb:PutItem
+              Resource: !GetAtt TransactionsTable.Arn
+
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt AccountsTable.Arn
+
+      Events:
+        Transactions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BankManagementApi
+            Path: /transactions
+            Method: POST
+            Auth:
+              Authorizer: BankCognitoAuthorizer
+              AuthorizationScopes:
+                - aws.cognito.signin.user.admin
+
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambda/transactions/Transactions.ts
+        Format: cjs
+        Target: es2022
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+
+  # ================================================
+  # GET TRANSACTIONS LAMBDA
+  # ================================================
+
+  GetTransactionsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetTransactions
+      CodeUri: .
+      Handler: GetTransactions.handler
+
+      Environment:
+        Variables:
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+              Resource: !Sub "${CustomersTable.Arn}/index/CognitoSubIndex"
+
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+              Resource: !GetAtt TransactionsTable.Arn
+
+      Events:
+        GetTransactions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BankManagementApi
+            Path: /transactions
+            Method: GET
+            Auth:
+              Authorizer: BankCognitoAuthorizer
+              AuthorizationScopes:
+                - aws.cognito.signin.user.admin
+
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambda/transactions/GetTransactions.ts
+        Format: cjs
+        Target: es2022
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+
+
+  # ================================================
+  # GET TRANSACTION BY ACCOUNT LAMBDA
+  # ================================================
+
+  GetTransactionByAccountFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetTransactionByAccount
+      CodeUri: .
+      Handler: GetTransactionByAccount.handler
+
+      Environment:
+        Variables:
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+              Resource: !Sub "${TransactionsTable.Arn}/index/AccountIdIndex"
+
+      Events:
+        GetTransactionByAccount:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BankManagementApi
+            Path: /transactions/account/{accountId}
+            Method: GET
+            Auth:
+              Authorizer: BankCognitoAuthorizer
+              AuthorizationScopes:
+                - aws.cognito.signin.user.admin
+
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambda/transactions/GetTransactionByAccount.ts
+        Format: cjs
+        Target: es2022
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+
+
+  # ================================================
+  # GET TRANSACTION BY ID LAMBDA
+  # ================================================
+
+  GetTransactionByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: GetTransactionById
+      CodeUri: .
+      Handler: GetTransactionById.handler
+
+      Environment:
+        Variables:
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+              Resource: !GetAtt TransactionsTable.Arn
+
+      Events:
+        GetTransactionById:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BankManagementApi
+            Path: /transactions/{transactionId}
+            Method: GET
+            Auth:
+              Authorizer: BankCognitoAuthorizer
+              AuthorizationScopes:
+                - aws.cognito.signin.user.admin
+
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambda/transactions/GetTransactionById.ts
+        Format: cjs
+        Target: es2022
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+
+
+
+  # ================================================
+  # MONTHLY ACCOUNT MAINTENANCE
+  # ================================================
+
+  AccountMaintenanceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: AccountMaintenance
+      CodeUri: .
+      Handler: AccountMaintenance.handler
+
+      Environment:
+        Variables:
+          ACCOUNTS_TABLE: !Ref AccountsTable
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+          PENDING_MAINTENANCES_TABLE: !Ref PendingMaintenancesTable
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+                - dynamodb:GetItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt AccountsTable.Arn
+
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+                - dynamodb:Query
+                - dynamodb:PutItem
+              Resource:
+                - !GetAtt TransactionsTable.Arn
+                - !Sub "${TransactionsTable.Arn}/index/AccountIdIndex"
+
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt PendingMaintenancesTable.Arn
+
+      Events:
+        MonthlyAccountMaintenance:
+          Type: Schedule
+          Properties:
+            Schedule: cron(0 0 1 * ? *)
+            Enabled: true
+            Description: Run account maintenance at midnight UTC on the first day of every month
+
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambda/maintenance/AccountMaintenance.ts
+        Format: cjs
+        Target: es2022
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+
+
 # ================================================
   # API GATEWAY
   # ================================================

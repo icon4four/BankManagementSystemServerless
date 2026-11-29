@@ -1,7 +1,7 @@
 import { APIGatewayProxyEvent , APIGatewayProxyResult } from "aws-lambda";
 
 import { getTableValue } from "../../services/dynamodbService.js";
-import { response } from "../../helpers/response.js";
+import { response , STATUSCODE } from "../../helpers/response.js";
 
 const ACCOUNT_TABLE_NAME=process.env.ACCOUNTS_TABLE!;
 
@@ -17,12 +17,12 @@ export const handler = async(
         const result = await getTableValue(ACCOUNT_TABLE_NAME,"accountId",accountId);
 
         if(!result.Item){
-            return response(404,{
-                success:404,
+            return response(STATUSCODE.NOT_FOUND,{
+                success:false,
                 message:"account not found"
             })
         }
-        return response(200,{
+        return response(STATUSCODE.OK,{
             success:true,
             message:"account retrieved successfully",
             data:{
@@ -33,9 +33,9 @@ export const handler = async(
     }catch(error){
         console.error("GetCustomerById failed:", error);
 
-        return response(500, {
+        return response(STATUSCODE.INTERNAL_SERVER_ERROR, {
             success: false,
-            message: "Unable to retrieve customer.",
+            message: error instanceof Error ? error.message:"something went wrong"
         });
 
     }
