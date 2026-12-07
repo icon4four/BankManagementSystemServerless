@@ -1,8 +1,6 @@
 import { APIGatewayProxyEvent , APIGatewayProxyResult } from "aws-lambda";
-
 import { getTableValue } from "../../services/dynamodbService.js";
 import { response , STATUSCODE } from "../../helpers/response.js";
-
 const ACCOUNT_TABLE_NAME=process.env.ACCOUNTS_TABLE!;
 
 export const handler = async(
@@ -10,12 +8,9 @@ export const handler = async(
 ):Promise<APIGatewayProxyResult>=>{
     try{
         console.log("GetAccountById Lambda invoked");
-
         //step 1: Get account Id from the api path
         const accountId=Number(event.pathParameters?.accountId);
-
         const result = await getTableValue(ACCOUNT_TABLE_NAME,"accountId",accountId);
-
         if(!result.Item){
             return response(STATUSCODE.NOT_FOUND,{
                 success:false,

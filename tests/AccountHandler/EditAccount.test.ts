@@ -1,3 +1,4 @@
+
 import { describe, it, beforeEach, afterEach } from "mocha";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -27,6 +28,7 @@ describe("Edit Account Lambda", function () {
             authorizer: {
                 claims: {
                     sub: "cognito-sub-123",
+                    "cognito:groups": ["CUSTOMER"],
                 },
             },
         },
@@ -50,8 +52,6 @@ describe("Edit Account Lambda", function () {
             },
         });
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
         const validation = sandbox.stub().returns({
             success: true,
             updates: {
@@ -65,12 +65,6 @@ describe("Edit Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
                 "../../src/validations/validateEditDetails.js": {
                     validation,
@@ -87,7 +81,6 @@ describe("Edit Account Lambda", function () {
         expect(responseBody.customer.branch).to.equal("Mumbai");
 
         expect(accountLookup.calledOnceWith("accounts", "accountId", 2001)).to.equal(true);
-        expect(role.calledOnce).to.equal(true);
         expect(validation.calledOnceWith(event.body, ["branch"])).to.equal(true);
 
         expect(updateAccount.calledOnce).to.equal(true);
@@ -106,9 +99,19 @@ describe("Edit Account Lambda", function () {
         });
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(false);
         const validation = sandbox.stub();
+
+        const unauthorizedEvent = {
+            ...event,
+            requestContext: {
+                authorizer: {
+                    claims: {
+                        sub: "cognito-sub-123",
+                        "cognito:groups": [],
+                    },
+                },
+            },
+        } as any;
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/EditAccount.js",
@@ -117,19 +120,13 @@ describe("Edit Account Lambda", function () {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
                 "../../src/validations/validateEditDetails.js": {
                     validation,
                 },
             },
         );
 
-        const result = await handler(event);
+        const result = await handler(unauthorizedEvent);
         const responseBody = JSON.parse(result.body);
 
         expect(result.statusCode).to.equal(403);
@@ -159,8 +156,7 @@ describe("Edit Account Lambda", function () {
         });
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
+
         const validation = sandbox.stub().returns({
             success: false,
             error: validationError,
@@ -172,12 +168,6 @@ describe("Edit Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
                 "../../src/validations/validateEditDetails.js": {
                     validation,
@@ -198,8 +188,6 @@ describe("Edit Account Lambda", function () {
             .rejects(new Error("Account lookup failed"));
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub();
         const validation = sandbox.stub();
 
         const { handler } = await esmock(
@@ -208,12 +196,6 @@ describe("Edit Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
                 "../../src/validations/validateEditDetails.js": {
                     validation,
@@ -229,6 +211,7 @@ describe("Edit Account Lambda", function () {
         expect(responseBody.message).to.equal("Account lookup failed");
 
         expect(updateAccount.called).to.equal(false);
+        expect(validation.called).to.equal(false);
     });
 
     it("should return 500 when updating the account fails", async function () {
@@ -243,8 +226,6 @@ describe("Edit Account Lambda", function () {
             .stub()
             .rejects(new Error("Account update failed"));
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
         const validation = sandbox.stub().returns({
             success: true,
             updates: {
@@ -258,12 +239,6 @@ describe("Edit Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
                 "../../src/validations/validateEditDetails.js": {
                     validation,

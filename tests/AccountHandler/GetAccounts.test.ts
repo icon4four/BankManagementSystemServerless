@@ -22,6 +22,7 @@ describe("Get Accounts Lambda", function () {
             authorizer: {
                 claims: {
                     sub: "cognito-sub-123",
+                    "cognito:groups": ["CUSTOMER"],
                 },
             },
         },
@@ -30,7 +31,9 @@ describe("Get Accounts Lambda", function () {
     const otherUserEvent = {
         requestContext: {
             authorizer: {
-                claims: {},
+                claims: {
+                    "cognito:groups": ["ADMIN"],
+                },
             },
         },
     } as any;
@@ -52,16 +55,11 @@ describe("Get Accounts Lambda", function () {
             ],
         });
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     GSItableValues: customerLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -101,16 +99,12 @@ describe("Get Accounts Lambda", function () {
 
     it("should return 404 when the customer is not found", async function () {
         const customerLookup = sandbox.stub().resolves({ Items: [] });
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     GSItableValues: customerLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -136,16 +130,11 @@ describe("Get Accounts Lambda", function () {
             Items: [],
         });
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     GSItableValues: customerLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -165,16 +154,11 @@ describe("Get Accounts Lambda", function () {
             .stub()
             .rejects(new Error("Customer lookup failed"));
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     GSItableValues: customerLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -198,16 +182,11 @@ describe("Get Accounts Lambda", function () {
             ],
         });
 
-        const groupName = sandbox.stub().returns(["ADMIN"]);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     tableValue: accountLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -239,16 +218,12 @@ describe("Get Accounts Lambda", function () {
 
     it("should return 404 when a non-customer user has no active accounts", async function () {
         const accountLookup = sandbox.stub().resolves({ Items: [] });
-        const groupName = sandbox.stub().returns(["ADMIN"]);
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     tableValue: accountLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );
@@ -266,16 +241,11 @@ describe("Get Accounts Lambda", function () {
             .stub()
             .rejects(new Error("Account lookup failed"));
 
-        const groupName = sandbox.stub().returns(["ADMIN"]);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/GetAccounts.js",
             {
                 "../../src/services/dynamodbService.js": {
                     tableValue: accountLookup,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
                 },
             },
         );

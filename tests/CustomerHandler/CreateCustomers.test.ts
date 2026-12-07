@@ -52,10 +52,10 @@ describe("Create Customer Lambda", function () {
                     IdList,
                     PutOperation,
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
-                "../../src/utils/IndexUtils.js": {
+                "../../src/utils/utils.js": {
                     Ids,
                 },
                 "../../src/services/cognitoService.js": {
@@ -157,10 +157,10 @@ describe("Create Customer Lambda", function () {
                     IdList,
                     PutOperation,
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
-                "../../src/utils/IndexUtils.js": {
+                "../../src/utils/utils.js": {
                     Ids,
                 },
                 "../../src/services/cognitoService.js": {
@@ -201,10 +201,10 @@ describe("Create Customer Lambda", function () {
                     IdList,
                     PutOperation,
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
-                "../../src/utils/IndexUtils.js": {
+                "../../src/utils/utils.js": {
                     Ids,
                 },
                 "../../src/services/cognitoService.js": {

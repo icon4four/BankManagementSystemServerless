@@ -1,5 +1,6 @@
 import type { APIGatewayProxyEvent , APIGatewayProxyResult } from "aws-lambda";
-import { groupName } from "../../utils/groupNameUtil.js";
+//import { groupName } from "../../utils/groupNameUtil.js";
+import { groupName } from "../../utils/utils.js";
 import { GSItableValues , tableValue } from "../../services/dynamodbService.js";
 import { response , STATUSCODE } from "../../helpers/response.js";
 

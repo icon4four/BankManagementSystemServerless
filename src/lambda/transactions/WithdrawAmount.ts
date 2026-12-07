@@ -1,7 +1,6 @@
-import { getTableValue , PutOperation , updateTableValues } from "../../services/dynamodbService.js";
+import { PutOperation , updateTableValues } from "../../services/dynamodbService.js";
 import { response ,STATUSCODE } from "../../helpers/response.js";
-
-import { getWithdrawTransferFee } from "../../helpers/TransactionFee.js";
+import { getWithdrawTransferFee ,sendTransactionCompletedEmail} from "../../helpers/transactionHelper.js";
 
 export const withdrawAmount = async (account:any , transaction:any ,ACCOUNT_TABLE_NAME:string , TRANSACTION_TABLE_NAME:string)=>{
 
@@ -18,14 +17,16 @@ console.log("WITHDRAW DEBUG:", {
 });
     let fee =0;
     fee=await getWithdrawTransferFee(transaction.customerId);
+    //update account value
     await updateTableValues(ACCOUNT_TABLE_NAME,
         {accountId:transaction.accountId},
         {balance:newBalance-fee}
     )
     const SuccessTransaction ={...transaction,status:"SUCCESS"}
-    // let fee =0;
-    // fee=await getWithdrawTransferFee(transaction.customerId);
+   
     await PutOperation(TRANSACTION_TABLE_NAME,{...SuccessTransaction,fee:fee},"transactionId");
+    // sending the email notification
+    await sendTransactionCompletedEmail(transaction.customerId,transaction.transactionType,transaction.transactionId,transaction.amount);
     return response(STATUSCODE.CREATED,{
         success:true,
         message:`Withdrawal completed successfully.`,

@@ -1,5 +1,4 @@
 import type {   APIGatewayProxyEvent,  APIGatewayProxyResult,} from "aws-lambda";
-
 import { response ,STATUSCODE } from "../../helpers/response.js";
 import { getTableValue } from "../../services/dynamodbService.js";
 

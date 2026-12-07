@@ -45,7 +45,7 @@ describe("Withdraw Amount", function () {
                     updateTableValues: updateTableValuesStub,
                     PutOperation: PutOperationStub,
                 },
-                "../../src/helpers/TransactionFee.js": {
+                "../../src/helpers/transactionHelper.js": {
                     getWithdrawTransferFee: getWithdrawTransferFeeStub,
                 },
             },

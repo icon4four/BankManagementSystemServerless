@@ -44,7 +44,7 @@ describe("Get Customers Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     tableValue,
                 },
-                "../../src/utils/groupNameUtil.js": {
+                "../../src/utils/utils.js": {
                     groupName,
                 },
             },
@@ -75,7 +75,7 @@ describe("Get Customers Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     tableValue,
                 },
-                "../../src/utils/groupNameUtil.js": {
+                "../../src/utils/utils.js": {
                     groupName,
                 },
             },
@@ -104,7 +104,7 @@ describe("Get Customers Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     tableValue,
                 },
-                "../../src/utils/groupNameUtil.js": {
+                "../../src/utils/utils.js": {
                     groupName,
                 },
             },
@@ -133,7 +133,7 @@ describe("Get Customers Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     tableValue,
                 },
-                "../../src/utils/groupNameUtil.js": {
+                "../../src/utils/utils.js": {
                     groupName,
                 },
             },

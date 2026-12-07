@@ -62,7 +62,7 @@ describe("Transfer Amount", function () {
                     updateTableValues: updateTableValuesStub,
                     PutOperation: PutOperationStub,
                 },
-                "../../src/helpers/TransactionFee.js": {
+                "../../src/helpers/transactionHelper.js": {
                     getTransactionFee: getTransactionFeeStub,
                 },
             },

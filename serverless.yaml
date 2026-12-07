@@ -30,6 +30,15 @@ Globals:
 
 Resources:
 
+#-----------------------------------------------
+# SES EMAIL SENDING
+#-----------------------------------------------
+
+  SESEmailIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: demobank.notifications@gmail.com
+
   # ================================================
   # RSA PRIVATE KEY - SECRETS MANAGER
   # ================================================
@@ -253,6 +262,7 @@ Resources:
           COGNITO_APP_CLIENT_ID: !Ref BankUserPoolClient
           USER_POOL_ID: !Ref BankUserPool
           RSA_PRIVATE_KEY_SECRET_ARN: !Ref RSAPrivateKeySecret
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - Statement:
@@ -272,6 +282,11 @@ Resources:
               Action:
                 - secretsmanager:GetSecretValue
               Resource: !Ref RSAPrivateKeySecret
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
       Events:
         RegisterCustomer:
@@ -399,10 +414,17 @@ Resources:
       Environment:
         Variables:
           CUSTOMERS_TABLE: !Ref CustomersTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref CustomersTable
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
       Events:
         EditCustomer:
@@ -442,6 +464,7 @@ Resources:
         Variables:
           CUSTOMERS_TABLE: !Ref CustomersTable
           ACCOUNTS_TABLE: !Ref AccountsTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - DynamoDBCrudPolicy:
@@ -449,6 +472,12 @@ Resources:
 
         - DynamoDBCrudPolicy:
             TableName: !Ref AccountsTable
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
         # The Lambda queries the accounts GSI and then performs
         # one atomic transaction across the customer and account tables.
@@ -543,6 +572,7 @@ Resources:
       Environment:
         Variables:
           ACCOUNTS_TABLE: !Ref AccountsTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - Statement:
@@ -551,6 +581,12 @@ Resources:
                 - dynamodb:Scan
                 - dynamodb:PutItem
               Resource: !GetAtt AccountsTable.Arn
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
             
       Events:
@@ -689,6 +725,7 @@ Resources:
       Environment:
         Variables:
           ACCOUNTS_TABLE: !Ref AccountsTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
       Policies:
         - Statement:
             - Effect: Allow
@@ -696,6 +733,12 @@ Resources:
                 - dynamodb:GetItem
                 - dynamodb:UpdateItem
               Resource: !GetAtt AccountsTable.Arn
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
       Events:
         EditAccount:
           Type: Api
@@ -732,13 +775,27 @@ Resources:
       Environment:
         Variables:
           ACCOUNTS_TABLE: !Ref AccountsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
       Policies:
         - Statement:
             - Effect: Allow
               Action:
                 - dynamodb:GetItem
-                - dynamodb:DeleteItem
+                - dynamodb:UpdateItem
               Resource: !GetAtt AccountsTable.Arn
+
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+              Resource: !GetAtt CustomersTable.Arn
+
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
       Events:
         DeleteAccount:
           Type: Api
@@ -780,6 +837,8 @@ Resources:
         Variables:
           TRANSACTIONS_TABLE: !Ref TransactionsTable
           ACCOUNTS_TABLE: !Ref AccountsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - Statement:
@@ -794,6 +853,16 @@ Resources:
                 - dynamodb:GetItem
                 - dynamodb:UpdateItem
               Resource: !GetAtt AccountsTable.Arn
+
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+              Resource: !GetAtt CustomersTable.Arn
+
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
       Events:
         Transactions:
@@ -979,6 +1048,8 @@ Resources:
           ACCOUNTS_TABLE: !Ref AccountsTable
           TRANSACTIONS_TABLE: !Ref TransactionsTable
           PENDING_MAINTENANCES_TABLE: !Ref PendingMaintenancesTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+          SES_FROM_EMAIL: demobank.notifications@gmail.com
 
       Policies:
         - Statement:
@@ -1004,6 +1075,17 @@ Resources:
                 - dynamodb:PutItem
                 - dynamodb:UpdateItem
               Resource: !GetAtt PendingMaintenancesTable.Arn
+
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+              Resource: !GetAtt CustomersTable.Arn
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource: !Sub "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/demobank.notifications@gmail.com"
 
       Events:
         MonthlyAccountMaintenance:

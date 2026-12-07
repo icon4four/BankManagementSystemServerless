@@ -1,5 +1,4 @@
-import type { APIGatewayProxyEvent , APIGatewayProxyResult } from "aws-lambda";
-import { error } from "node:console";
+import type {  APIGatewayProxyResult } from "aws-lambda";
 import { response ,STATUSCODE } from "../helpers/response.js";
 type replay={
     success:boolean,
@@ -89,3 +88,32 @@ export const validation =(input:any):replay =>{
     
     
 }
+
+
+// validation of transferAmount code 
+// src/validations/transferAmountValidation.ts
+
+export const validateTransferDestination = (toAccount: any,sourceAccountId: number) => {
+    if (!toAccount) {
+        return {
+            statusCode: STATUSCODE.NOT_FOUND,
+            message: "Destination account not found",
+        };
+    }
+
+    if (toAccount.status !== "ACTIVE" ||toAccount.account_archived === true) {
+        return {
+            statusCode: STATUSCODE.NOT_FOUND,
+            message: "Destination account is not active",
+        };
+    }
+
+    if (toAccount.accountId === sourceAccountId) {
+        return {
+            statusCode: STATUSCODE.CONFLICT,
+            message: "Source and destination accounts must be different",
+        };
+    }
+
+    return null;
+};

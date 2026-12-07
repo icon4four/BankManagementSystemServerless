@@ -58,12 +58,12 @@ describe("Delete Customer Lambda", function () {
                     GSItableValues,
                     updateTableValues,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
+                "../../src/utils/utils.js": {
+                    groupName,role
                 },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
+                // "../../src/utils/groupByRoleUtil.js": {
+                //     role,
+                // },
             },
         );
 
@@ -111,12 +111,12 @@ describe("Delete Customer Lambda", function () {
                     GSItableValues,
                     updateTableValues,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
+                "../../src/utils/utils.js": {
+                    groupName,role
                 },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
+                // "../../src/utils/groupByRoleUtil.js": {
+                //     role,
+                // },
             },
         );
 
@@ -152,12 +152,12 @@ describe("Delete Customer Lambda", function () {
                     GSItableValues,
                     updateTableValues,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
+                "../../src/utils/utils.js": {
+                    groupName,role
                 },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
+                // "../../src/utils/groupByRoleUtil.js": {
+                //     role,
+                // },
             },
         );
 
@@ -199,12 +199,12 @@ describe("Delete Customer Lambda", function () {
                     GSItableValues,
                     updateTableValues,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
+                "../../src/utils/utils.js": {
+                    groupName,role
                 },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
+                // "../../src/utils/groupByRoleUtil.js": {
+                //     role,
+                // },
             },
         );
 
@@ -234,12 +234,12 @@ describe("Delete Customer Lambda", function () {
                     GSItableValues,
                     updateTableValues,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
+                "../../src/utils/utils.js": {
+                    groupName,role
                 },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
+                // "../../src/utils/groupByRoleUtil.js": {
+                //     role,
+                // },
             },
         );
 

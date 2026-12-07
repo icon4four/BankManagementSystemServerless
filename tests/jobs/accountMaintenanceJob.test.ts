@@ -75,13 +75,13 @@ describe("Account Maintenance Job", function () {
                 PutOperation: putOperationStub,
                 updateTableValues: updateTableValuesStub
             },
-            "../../src/utils/IndexUtils.js": {
+            "../../src/utils/utils.js": {
                 Ids: idsStub
             },
-            "../../src/helpers/calculateAverageBalance.js": {
+            "../../src/helpers/transactionHelper.js": {
                 calculateAverageBalance: calculateAverageBalanceStub
             },
-            "../../src/utils/transactionConfigUtil.js": {
+            "../../src/constants/transactionConfig.js": {
                 TRANSACTION_CONFIG: {
                     MINIMUM_BALANCE: 3000,
                     ACCOUNT_MAINTENANCE_FEE: 100

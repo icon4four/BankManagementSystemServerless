@@ -1,3 +1,5 @@
+
+import { validation } from "../../src/validations/transactionValidation.js";
 import { describe, it, beforeEach, afterEach } from "mocha";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -13,7 +15,6 @@ describe("Transactions Lambda", function () {
     let IdsStub: sinon.SinonStub;
     let getTableValueStub: sinon.SinonStub;
     let PutOperationStub: sinon.SinonStub;
-    let validationStub: sinon.SinonStub;
     let transferAmountStub: sinon.SinonStub;
     let depositAmountStub: sinon.SinonStub;
     let withdrawAmountStub: sinon.SinonStub;
@@ -44,9 +45,12 @@ describe("Transactions Lambda", function () {
 
         IdListStub = sandbox.stub().resolves({ Items: [] });
         IdsStub = sandbox.stub().returns(100000000);
-        getTableValueStub = sandbox.stub().resolves({ Item: { ...account } });
+
+        getTableValueStub = sandbox.stub().resolves({
+            Item: { ...account },
+        });
+
         PutOperationStub = sandbox.stub().resolves({});
-        validationStub = sandbox.stub().returns({ success: true });
 
         transferAmountStub = sandbox.stub().resolves({
             statusCode: 200,
@@ -75,11 +79,8 @@ describe("Transactions Lambda", function () {
                     getTableValue: getTableValueStub,
                     PutOperation: PutOperationStub,
                 },
-                "../../src/utils/IndexUtils.js": {
+                "../../src/utils/utils.js": {
                     Ids: IdsStub,
-                },
-                "../../src/validations/transactionValidation.js": {
-                    validation: validationStub,
                 },
                 "../../src/lambda/transactions/TransferAmount.js": {
                     transferAmount: transferAmountStub,
@@ -90,11 +91,12 @@ describe("Transactions Lambda", function () {
                 "../../src/lambda/transactions/WithdrawAmount.js": {
                     withdrawAmount: withdrawAmountStub,
                 },
-                "../../src/helpers/SuspiciousTransaction.js": {
+                "../../src/helpers/transactionHelper.js": {
                     suspiciousTransaction: suspiciousTransactionStub,
-                },
-                "../../src/helpers/lastTransaction.js": {
                     lastTransactionAmount: lastTransactionAmountStub,
+                },
+                "../../src/validations/transactionValidation.js": {
+                    validation,
                 },
             },
         );
@@ -107,22 +109,17 @@ describe("Transactions Lambda", function () {
     });
 
     it("should return the validation error when input is invalid", async function () {
-        const validationError = {
-            statusCode: 400,
-            body: JSON.stringify({
-                success: false,
-                message: "Invalid input",
-            }),
-        };
+        const result = await handler(event({}));
 
-        validationStub.returns({
-            success: false,
-            error: validationError,
-        });
+        expect(result.statusCode).to.equal(400);
 
-        const result = await handler(event(input));
+        const body = JSON.parse(result.body);
 
-        expect(result).to.deep.equal(validationError);
+        expect(body.success).to.equal(false);
+        expect(body.message).to.equal(
+            "transaction failed. Account ID is required",
+        );
+
         expect(IdListStub.called).to.equal(false);
         expect(getTableValueStub.called).to.equal(false);
     });
@@ -142,7 +139,6 @@ describe("Transactions Lambda", function () {
         expect(result.statusCode).to.equal(200);
         expect(depositAmountStub.calledOnce).to.equal(true);
 
-        // getTableValue returns a DynamoDB result containing Item.
         expect(depositAmountStub.firstCall.args[0]).to.deep.equal({
             Item: { ...account },
         });
@@ -228,8 +224,6 @@ describe("Transactions Lambda", function () {
     });
 
     it("should record a failed transfer when the balance is insufficient", async function () {
-        // Keep the transfer below the daily limit so the insufficient-balance
-        // check is reached.
         getTableValueStub.resolves({
             Item: {
                 accountId: 1001,

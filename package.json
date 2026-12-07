@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-   "test": "mocha --import=tsx \"tests/**/*.test.ts\"",
+    "test": "mocha --import=tsx \"tests/**/*.test.ts\"",
+    "test:coverage": "c8 --all --include=\"src/**/*.ts\" --exclude=\"src/**/*.d.ts\" --reporter=html --reporter=text mocha --import=tsx \"tests/**/*.test.ts\"",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\""
   },
   "keywords": [],
@@ -18,10 +19,12 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",
     "@types/sinon": "^22.0.2",
+    "c8": "^12.0.0",
     "chai": "^6.3.0",
     "esbuild": "^0.28.2",
     "esmock": "^3.0.0",
     "mocha": "^12.0.3",
+    "mochawesome": "^8.1.1",
     "sinon": "^22.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
@@ -30,7 +33,7 @@
     "@aws-sdk/client-cognito-identity-provider": "^3.1166.0",
     "@aws-sdk/client-dynamodb": "^3.1166.0",
     "@aws-sdk/client-secrets-manager": "^3.1172.0",
-    "@aws-sdk/client-sesv2": "^3.1166.0",
+    "@aws-sdk/client-sesv2": "^3.1182.0",
     "@aws-sdk/lib-dynamodb": "^3.1166.0"
   }
 }

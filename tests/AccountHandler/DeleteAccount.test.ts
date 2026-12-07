@@ -1,3 +1,4 @@
+
 import { describe, it, beforeEach, afterEach } from "mocha";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -24,6 +25,7 @@ describe("Delete Account Lambda", function () {
             authorizer: {
                 claims: {
                     sub: "cognito-sub-123",
+                    "cognito:groups": ["CUSTOMER"],
                 },
             },
         },
@@ -48,21 +50,12 @@ describe("Delete Account Lambda", function () {
             },
         });
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/DeleteAccount.js",
             {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
             },
         );
@@ -79,8 +72,6 @@ describe("Delete Account Lambda", function () {
         });
 
         expect(accountLookup.calledOnceWith("accounts", "accountId", 2001)).to.equal(true);
-        expect(groupName.calledOnce).to.equal(true);
-        expect(role.calledOnce).to.equal(true);
 
         expect(updateAccount.calledOnce).to.equal(true);
         expect(updateAccount.firstCall.args[0]).to.equal("accounts");
@@ -101,8 +92,18 @@ describe("Delete Account Lambda", function () {
         });
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(false);
+
+        const unauthorizedEvent = {
+            ...event,
+            requestContext: {
+                authorizer: {
+                    claims: {
+                        sub: "cognito-sub-123",
+                        "cognito:groups": [],
+                    },
+                },
+            },
+        } as any;
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/DeleteAccount.js",
@@ -111,16 +112,10 @@ describe("Delete Account Lambda", function () {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
                 },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
-                },
             },
         );
 
-        const result = await handler(event);
+        const result = await handler(unauthorizedEvent);
         const responseBody = JSON.parse(result.body);
 
         expect(result.statusCode).to.equal(403);
@@ -143,8 +138,6 @@ describe("Delete Account Lambda", function () {
         });
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/DeleteAccount.js",
@@ -152,12 +145,6 @@ describe("Delete Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
             },
         );
@@ -178,8 +165,6 @@ describe("Delete Account Lambda", function () {
             .rejects(new Error("Account lookup failed"));
 
         const updateAccount = sandbox.stub();
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub();
 
         const { handler } = await esmock(
             "../../src/lambda/accounts/DeleteAccount.js",
@@ -187,12 +172,6 @@ describe("Delete Account Lambda", function () {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
             },
         );
@@ -221,21 +200,12 @@ describe("Delete Account Lambda", function () {
             .stub()
             .rejects(new Error("Account update failed"));
 
-        const groupName = sandbox.stub().returns(["CUSTOMER"]);
-        const role = sandbox.stub().returns(true);
-
         const { handler } = await esmock(
             "../../src/lambda/accounts/DeleteAccount.js",
             {
                 "../../src/services/dynamodbService.js": {
                     getTableValue: accountLookup,
                     updateTableValues: updateAccount,
-                },
-                "../../src/utils/groupNameUtil.js": {
-                    groupName,
-                },
-                "../../src/utils/groupByRoleUtil.js": {
-                    role,
                 },
             },
         );

@@ -43,7 +43,7 @@ describe("Login Customer Lambda", function () {
                 "../../src/services/cognitoService.js": {
                     cognito: { send },
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
             },
@@ -92,7 +92,7 @@ describe("Login Customer Lambda", function () {
                 "../../src/services/cognitoService.js": {
                     cognito: { send },
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
             },
@@ -121,7 +121,7 @@ describe("Login Customer Lambda", function () {
                 "../../src/services/cognitoService.js": {
                     cognito: { send },
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
             },
@@ -148,7 +148,7 @@ describe("Login Customer Lambda", function () {
                 "../../src/services/cognitoService.js": {
                     cognito: { send },
                 },
-                "../../src/helpers/encryption.js": {
+                "../../src/helpers/decryptEncryption.js": {
                     decryptPassword,
                 },
             },

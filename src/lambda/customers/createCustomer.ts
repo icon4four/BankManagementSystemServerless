@@ -1,14 +1,11 @@
 import type { APIGatewayProxyEvent,APIGatewayProxyResult,} from "aws-lambda";
-
 import { IdList} from "../../services/dynamodbService.js";
-
 import type { Customer } from "../../interface/customer.js";
 import { response ,STATUSCODE} from "../../helpers/response.js";
-
 import { PutOperation } from "../../services/dynamodbService.js";
-
-import { decryptPassword  } from "../../helpers/encryption.js";
-import { Ids } from "../../utils/IndexUtils.js";
+import { sendEmailNotification ,emailTemplates } from "../../helpers/emailNotifications.js";
+import { decryptPassword  } from "../../helpers/decryptEncryption.js";
+import { Ids } from "../../utils/utils.js";
 import { CognitoResult ,confirmCognito ,Cognito_Group} from "../../services/cognitoService.js";
 
 const CUSTOMER_TABLE_NAME = process.env.CUSTOMERS_TABLE!;
@@ -63,7 +60,13 @@ export const handler = async (
 
     // Step 9: Store customer details in DynamoDB
     await PutOperation(CUSTOMER_TABLE_NAME,customer,"customerId");
-
+    // step 10: send email to user
+     try {
+      const email = emailTemplates.customerCreated(input.firstName,customerId,);
+      await sendEmailNotification(input.email,email.subject,email.message,  );
+    } catch (emailError) {
+      console.error("Customer created, but notification email failed:", emailError,);
+    }
     console.log(`Customer ${customerId} registered successfully`);
 
     return response(STATUSCODE.CREATED, {

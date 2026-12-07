@@ -1,3 +1,4 @@
+
 import { describe, it, beforeEach, afterEach } from "mocha";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -9,8 +10,6 @@ describe("Create Account Lambda", function () {
     let sandbox: sinon.SinonSandbox;
     let IdListStub: sinon.SinonStub;
     let PutOperationStub: sinon.SinonStub;
-    let IdsStub: sinon.SinonStub;
-    let prefixIdsStub: sinon.SinonStub;
     let handler: (event: any) => Promise<any>;
 
     beforeEach(async function () {
@@ -18,17 +17,11 @@ describe("Create Account Lambda", function () {
 
         IdListStub = sandbox.stub();
         PutOperationStub = sandbox.stub();
-        IdsStub = sandbox.stub();
-        prefixIdsStub = sandbox.stub();
 
         const module = await esmock("../../src/lambda/accounts/createAccount.js", {
             "../../src/services/dynamodbService.js": {
                 IdList: IdListStub,
                 PutOperation: PutOperationStub
-            },
-            "../../src/utils/IndexUtils.js": {
-                Ids: IdsStub,
-                prefixIds: prefixIdsStub
             }
         });
 
@@ -41,8 +34,6 @@ describe("Create Account Lambda", function () {
 
     it("should create an account successfully", async function () {
         IdListStub.resolves({ Items: [] });
-        IdsStub.resolves(10000);
-        prefixIdsStub.resolves("SB100000001");
         PutOperationStub.resolves(undefined);
 
         const event = {
@@ -62,7 +53,7 @@ describe("Create Account Lambda", function () {
         expect(body.message).to.equal("Account created successfully");
         expect(body.data.accountId).to.equal(10000);
         expect(body.data.customerId).to.equal(1001);
-        expect(body.data.accountNumber).to.equal("SB100000001");
+        expect(body.data.accountNumber).to.equal("SB1000000000");
         expect(body.data.accountType).to.equal("SAVINGS");
         expect(body.data.balance).to.equal(5000);
         expect(body.data.branch).to.equal("Main Branch");
@@ -72,8 +63,6 @@ describe("Create Account Lambda", function () {
         expect(body.data.updatedAt).to.equal(body.data.createdAt);
 
         expect(IdListStub.calledOnceWith("accounts", ["accountId", "accountNumber"])).to.equal(true);
-        expect(IdsStub.calledOnce).to.equal(true);
-        expect(prefixIdsStub.calledOnce).to.equal(true);
         expect(PutOperationStub.calledOnce).to.equal(true);
         expect(PutOperationStub.firstCall.args[0]).to.equal("accounts");
         expect(PutOperationStub.firstCall.args[1]).to.deep.equal(body.data);
@@ -103,8 +92,6 @@ describe("Create Account Lambda", function () {
 
     it("should return 500 when saving the account fails", async function () {
         IdListStub.resolves({ Items: [] });
-        IdsStub.resolves(10000);
-        prefixIdsStub.resolves("SB100000001");
         PutOperationStub.rejects(new Error("Save failed"));
 
         const event = {

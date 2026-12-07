@@ -37,7 +37,7 @@ describe("Get Transactions Lambda", function () {
         const module = await esmock(
             "../../src/lambda/transactions/GetTransactions.js",
             {
-                "../../src/utils/groupNameUtil.js": {
+                "../../src/utils/utils.js": {
                     groupName: groupNameStub,
                 },
                 "../../src/services/dynamodbService.js": {
